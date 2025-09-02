@@ -1,0 +1,16 @@
+---
+- name: Configure local nginx landing page (validate endpoint)
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: Check local endpoint is reachable
+      uri:
+        url: "http://localhost:{{ app_port }}"
+        return_content: yes
+      register: res
+
+    - name: Assert landing page contains expected marker
+      assert:
+        that:
+          - "'Hello' in res.content"
+        fail_msg: "Landing page content does not contain expected marker"

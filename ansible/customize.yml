@@ -1,0 +1,30 @@
+---
+- name: Customize Nginx landing page inside the container
+  hosts: web
+  gather_facts: false
+  vars:
+    landing_msg: "Hello from Yahya – DevSecOps demo!"
+    container_name: "web-frontend"
+    container_index: "/usr/share/nginx/html/index.html"
+
+  tasks:
+    - name: Create a temporary local file with the landing page
+      copy:
+        dest: "/tmp/index.html"
+        content: |
+          <html><body><h1>{{ landing_msg }}</h1></body></html>
+
+    - name: Copy landing page into the running container
+      command: >
+        docker cp /tmp/index.html {{ container_name }}:{{ container_index }}
+
+    - name: Validate landing page
+      uri:
+        url: "http://localhost:{{ app_port }}"
+        return_content: yes
+      register: res
+
+    - name: Assert the page contains the landing message
+      assert:
+        that:
+          - "landing_msg in res.content"
